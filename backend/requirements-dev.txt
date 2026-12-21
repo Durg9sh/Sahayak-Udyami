@@ -1,0 +1,3 @@
+# Everything needed to run the test suite: runtime deps + pytest.
+-r requirements.txt
+pytest>=8.0

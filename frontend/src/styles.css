@@ -1,82 +1,82 @@
 /* ============================================================
    Sahayak-Udyami — design system
-   Light: warm paper background, deep forest brand, saffron accent.
-   Dark:  charcoal-olive surfaces with restrained saffron highlights.
+   Light: crisp slate-white background, deep navy/royal blue brand, amber accent.
+   Dark:  deep slate surfaces with clean sky-blue highlights.
    ============================================================ */
 
 :root {
-  --bg: #f6f3ec;
+  --bg: #f8fafc;
   --card: #ffffff;
-  --card-muted: #fbfaf6;
-  --text: #252821;
-  --muted: #687066;
-  --line: #e4e1d7;
-  --line-strong: #cfcbbe;
-  --brand: #47735a;
-  --brand-dark: #365b46;
-  --brand-deep: #263d31;
-  --brand-soft: #dde8df;
-  --brand-softer: #eef3ed;
+  --card-muted: #f1f5f9;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --brand: #2563eb;
+  --brand-dark: #1d4ed8;
+  --brand-deep: #1e3a8a;
+  --brand-soft: #dbeafe;
+  --brand-softer: #eff6ff;
   --on-brand: #ffffff;
-  --accent: #c67b2d;
-  --accent-deep: #8a4d18;
-  --accent-soft: #f5e8d5;
-  --green: #47735a;
+  --accent: #d97706;
+  --accent-deep: #92400e;
+  --accent-soft: #fef3c7;
+  --green: #059669;
   --green-soft: #d1fae5;
-  --amber: #b45309;
+  --amber: #d97706;
   --amber-soft: #fef3c7;
   --red: #dc2626;
   --red-soft: #fee2e2;
-  --hero-from: #263d31;
-  --hero-mid: #365b46;
-  --hero-to: #47735a;
-  --code-bg: #0d1b22;
-  --code-text: #c7d5e0;
+  --hero-from: #0f172a;
+  --hero-mid: #1e3a8a;
+  --hero-to: #2563eb;
+  --code-bg: #0f172a;
+  --code-text: #cbd5e1;
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(16, 40, 40, 0.05), 0 8px 24px rgba(16, 40, 40, 0.07);
-  --shadow-lift: 0 10px 30px rgba(16, 40, 40, 0.16);
-  --ring: rgba(13, 148, 136, 0.4);
-  --topbar-bg: rgba(244, 247, 249, 0.78);
-  --sidebar-bg: linear-gradient(180deg, #263d31 0%, #19251e 100%);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-lift: 0 10px 30px rgba(15, 23, 42, 0.16);
+  --ring: rgba(37, 99, 235, 0.35);
+  --topbar-bg: rgba(248, 250, 252, 0.82);
+  --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
   --focus-ring: 0 0 0 3px var(--ring);
   --transition-fast: 0.15s ease;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #171915;
-    --card: #20231e;
-    --card-muted: #1b1e19;
-    --text: #eeeae1;
-    --muted: #aaaF9f;
-    --line: #34392f;
-    --line-strong: #454b40;
-    --brand: #86a98f;
-    --brand-dark: #a0bea4;
-    --brand-deep: #263d31;
-    --brand-soft: rgba(134, 169, 143, 0.16);
-    --brand-softer: rgba(134, 169, 143, 0.08);
-    --on-brand: #172119;
-    --accent: #daa45f;
-    --accent-deep: #ecc58f;
-    --accent-soft: rgba(218, 164, 95, 0.16);
-    --green: #4ade80;
-    --green-soft: rgba(74, 222, 128, 0.14);
+    --bg: #0b1120;
+    --card: #111827;
+    --card-muted: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-strong: #334155;
+    --brand: #60a5fa;
+    --brand-dark: #93c5fd;
+    --brand-deep: #1e3a8a;
+    --brand-soft: rgba(96, 165, 250, 0.16);
+    --brand-softer: rgba(96, 165, 250, 0.08);
+    --on-brand: #0b1120;
+    --accent: #fbbf24;
+    --accent-deep: #fde68a;
+    --accent-soft: rgba(251, 191, 36, 0.16);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.14);
     --amber: #fbbf24;
     --amber-soft: rgba(251, 191, 36, 0.15);
     --red: #f87171;
     --red-soft: rgba(248, 113, 113, 0.15);
-    --hero-from: #1d2b23;
-    --hero-mid: #2d4335;
-    --hero-to: #47735a;
-    --code-bg: #080e13;
-    --code-text: #9fb7c4;
+    --hero-from: #0f172a;
+    --hero-mid: #1e3a8a;
+    --hero-to: #2563eb;
+    --code-bg: #020617;
+    --code-text: #94a3b8;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.4);
     --shadow-lift: 0 12px 36px rgba(0, 0, 0, 0.55);
-    --ring: rgba(45, 212, 191, 0.5);
-    --topbar-bg: rgba(13, 19, 24, 0.78);
-    --sidebar-bg: linear-gradient(180deg, #1d2b23 0%, #111711 100%);
+    --ring: rgba(96, 165, 250, 0.45);
+    --topbar-bg: rgba(11, 17, 32, 0.82);
+    --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #020617 100%);
   }
 }
 

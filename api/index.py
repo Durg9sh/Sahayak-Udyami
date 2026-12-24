@@ -7,7 +7,17 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-# Use writable /tmp on Vercel serverless functions if no external DATABASE_URL is set
-os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/sahayak.db")
+# Prefer Neon / Postgres environment variables injected by Vercel
+db_url = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+    or os.getenv("DATABASE_URL_UNPOOLED")
+)
+if db_url:
+    os.environ["DATABASE_URL"] = db_url
+elif os.getenv("VERCEL"):
+    raise RuntimeError(
+        "DATABASE_URL is not configured. Connect Neon Postgres to this Vercel project."
+    )
 
 from app.main import app  # noqa: E402

@@ -8,7 +8,7 @@ export default function AdminLayout() {
     <div className="admin-shell">
       <aside className="sidebar">
         <div className="brand brand-light">
-          <span className="brand-mark">सा</span>
+          <span className="brand-mark">स</span>
           <span>
             Sahayak-Udyami
             <small>Admin console</small>

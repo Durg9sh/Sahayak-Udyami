@@ -15,6 +15,8 @@ A rule evaluates to "pass", "fail" or "unknown" (the profile does not have the n
 
 from typing import Any
 
+from .profile_extractor import STATES
+
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 OPS = {"in", "eq", "neq", "gte", "lte", "between"}
 
@@ -29,6 +31,11 @@ FIELD_QUESTIONS = {
         "question": "What is your gender?",
         "type": "choice",
         "options": ["female", "male", "other"],
+    },
+    "state": {
+        "question": "Which state or union territory is your business in?",
+        "type": "choice",
+        "options": STATES,
     },
     "age": {"question": "What is your age (in years)?", "type": "number"},
     "sector": {

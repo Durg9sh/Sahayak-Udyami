@@ -7,7 +7,7 @@ export default function CompareTable({ items }) {
     ["Subsidy", (f) => (f.subsidy_pct ? `Up to ${f.subsidy_pct}%` : "None")],
     ["Interest", (f) => (f.interest_rate_pct != null ? `About ${f.interest_rate_pct}%` : f.interest_note || "Set by lender")],
     ["Repayment", (f) => f.repayment || "-"],
-    ["Collateral", (f) => (f.collateral_free ? "Not required" : "May be required")],
+    ["Collateral", (f) => (f.collateral_free === true ? "Not required" : f.collateral_free === false ? "May be required" : "Not specified")],
   ];
   return (
     <section className="card">

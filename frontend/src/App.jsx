@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Login from "./pages/Login.jsx";
 import Matcher from "./pages/Matcher.jsx";
+import MatchPreferences from "./pages/MatchPreferences.jsx";
+import Results from "./pages/Results.jsx";
+import SchemeDetail from "./pages/SchemeDetail.jsx";
 import History from "./pages/History.jsx";
 import UserLayout from "./components/UserLayout.jsx";
 import AdminLayout from "./pages/admin/AdminLayout.jsx";
@@ -32,6 +35,9 @@ export default function App() {
         }
       >
         <Route path="/" element={<Matcher />} />
+        <Route path="/preferences" element={<MatchPreferences />} />
+        <Route path="/results" element={<Results />} />
+        <Route path="/schemes/:code" element={<SchemeDetail />} />
         <Route path="/history" element={<History />} />
       </Route>
 

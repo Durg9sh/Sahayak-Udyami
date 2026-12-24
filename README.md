@@ -128,7 +128,8 @@ Open **http://localhost:5173**.
 | Admin | `admin@sahayak.in` | `Admin@12345` |
 | User | click "Create account" on the login page | your choice (8+ characters) |
 
-Change the admin password in `backend/.env` (`ADMIN_PASSWORD`) **before the first start**, and replace
+Set a unique admin password in `backend/.env` (`ADMIN_PASSWORD`) **before the first start**. It must be at least
+12 characters and include uppercase and lowercase letters and a number. Also replace
 `SECRET_KEY` with a long random string (the server logs a warning when the default or a weak key is in use).
 The admin account is only created once, so to change it later, delete `backend/sahayak.db` and restart
 (this erases all data).
@@ -165,6 +166,12 @@ configuration and password/token handling.
 2. In `backend/.env` set:
    `DATABASE_URL=postgresql://sahayak:sahayak@localhost:5432/sahayak`
 3. Restart the backend. Tables are created automatically.
+
+When the configured database already contains the scheme catalog tables (`schemes`, `scheme_rules`,
+`scheme_sources`, `scheme_documents`), startup imports its schemes into separate `sahayak_*` application
+tables. The existing catalog and user tables are left untouched. Source rules, available documents,
+official URLs and verification dates are mapped into the app's format; unsupported rule formats stop
+the import instead of being silently dropped.
 
 ## 8. Turn on the AI language model (optional)
 

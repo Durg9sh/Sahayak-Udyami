@@ -9,7 +9,7 @@ from .utils import utcnow, verification_state
 
 
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = "sahayak_users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
@@ -23,7 +23,7 @@ class User(Base):
 class Scheme(Base):
     """A government scheme with machine-readable eligibility rules (the 'verified scheme knowledge base')."""
 
-    __tablename__ = "schemes"
+    __tablename__ = "sahayak_schemes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     code: Mapped[str] = mapped_column(String(60), unique=True, index=True)
@@ -65,10 +65,10 @@ class Scheme(Base):
 
 
 class SearchLog(Base):
-    __tablename__ = "search_logs"
+    __tablename__ = "sahayak_search_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("sahayak_users.id"), nullable=True, index=True)
     query_text: Mapped[str] = mapped_column(Text, default="")
     profile: Mapped[dict] = mapped_column(JSON, default=dict)
     priority: Mapped[str] = mapped_column(String(30), default="balanced")
@@ -83,10 +83,10 @@ class SearchLog(Base):
 class AuditLog(Base):
     """Who changed what in the admin area."""
 
-    __tablename__ = "audit_logs"
+    __tablename__ = "sahayak_audit_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    admin_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    admin_id: Mapped[Optional[int]] = mapped_column(ForeignKey("sahayak_users.id"), nullable=True)
     admin_email: Mapped[str] = mapped_column(String(255), default="")
     action: Mapped[str] = mapped_column(String(60))
     target: Mapped[str] = mapped_column(String(200), default="")

@@ -12,6 +12,7 @@ from app.services.engine import match_schemes
 from app.services.profile_extractor import extract_with_rules, sanitize_profile
 from app.services.retrieval import SchemeIndex
 from app.schemas import RegisterIn
+from app.seed import _convert_rules, _format_rate_note
 
 
 def _schemes():
@@ -28,6 +29,45 @@ def test_registration_password_requires_mixed_case_and_number():
     RegisterIn(name="Test User", email="test@example.com", password="Secure123")
     with pytest.raises(ValueError):
         RegisterIn(name="Test User", email="test@example.com", password="password")
+
+
+def test_database_scheme_rules_convert_to_app_rule_fields():
+    converted = _convert_rules([
+        {
+            "field": "business_type",
+            "operator": "in",
+            "value": ["Manufacturing", "Agri-allied"],
+            "label_human": "Manufacturing or agriculture",
+        },
+        {
+            "field": "business_stage",
+            "operator": "eq",
+            "value": "idea",
+            "label_human": "Proposed business",
+        },
+        {
+            "field": "annual_income",
+            "operator": "lte",
+            "value": "500000.0",
+            "label_human": "Income cap",
+        },
+    ])
+    assert converted == [
+        {
+            "field": "sector",
+            "op": "in",
+            "value": ["manufacturing", "agri_allied"],
+            "label": "Manufacturing or agriculture",
+        },
+        {"field": "stage", "op": "eq", "value": "new", "label": "Proposed business"},
+        {"field": "family_income", "op": "lte", "value": 500000, "label": "Income cap"},
+    ]
+
+
+def test_interest_range_is_not_collapsed_to_a_single_rate():
+    rate, note = _format_rate_note(4, 7)
+    assert rate is None
+    assert "4% to 7%" in note
 
 def test_password_hash_roundtrip():
     h = hash_password("S3cret!pass")

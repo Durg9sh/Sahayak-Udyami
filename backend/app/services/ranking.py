@@ -50,7 +50,8 @@ def component_scores(financial: dict, profile: dict) -> dict[str, float]:
     target = float(profile.get("funding_need") or DEFAULT_TARGET_AMOUNT)
     amount = 0.5 if max_amount <= 0 else min(1.0, max_amount / target)
 
-    collateral = 1.0 if financial.get("collateral_free") else 0.3
+    collateral_free = financial.get("collateral_free")
+    collateral = 1.0 if collateral_free is True else 0.3 if collateral_free is False else 0.5
     ease = min(1.0, float(financial.get("ease") or 3) / 5.0)
 
     return {"subsidy": subsidy, "interest": interest, "amount": amount, "collateral": collateral, "ease": ease}

@@ -11,6 +11,7 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import Scheme, User
 from app.seed import seed
+from app.config import settings
 from app.security import hash_password
 
 
@@ -24,8 +25,9 @@ def _test_db():
     return engine, sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def test_login_match_and_admin_verify_smoke():
+def test_login_match_and_admin_verify_smoke(monkeypatch):
     engine, SessionLocal = _test_db()
+    monkeypatch.setattr(settings, "ADMIN_PASSWORD", "SecureAdmin1234")
 
     with SessionLocal() as db:
         db.add(User(name="Smoke Admin", email="admin@example.com", password_hash=hash_password("Admin1234"), role="admin"))
@@ -91,8 +93,9 @@ def test_login_match_and_admin_verify_smoke():
         app.dependency_overrides.clear()
 
 
-def test_seed_removes_legacy_svanidhi_record():
+def test_seed_removes_legacy_svanidhi_record(monkeypatch):
     engine, SessionLocal = _test_db()
+    monkeypatch.setattr(settings, "ADMIN_PASSWORD", "SecureAdmin1234")
     with SessionLocal() as db:
         db.add(
             Scheme(

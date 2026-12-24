@@ -1,117 +1,81 @@
-# Sahayak-Udyami: AI-Driven Scheme Matching for Marginalized Entrepreneurs
+# Sahayak-Udyami
 
-Team NEXORA, Smart India Hackathon 2026, Problem Statement 26092.
+> AI-driven government scheme matching for marginalized entrepreneurs — describe your situation in plain language, get matched to schemes you actually qualify for.
 
-An entrepreneur describes their situation in plain language. AI turns it into a structured profile, a
-rule engine checks it against scheme eligibility rules, suitable schemes are ranked by what matters to the
-user, and the app shows financial details, the documents checklist and where to apply.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-sahayak-udyami.vercel.app-blue?style=for-the-badge)](https://sahayak-udyami.vercel.app)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react)](https://react.dev)
 
-## 1. How the app follows your PPT
+**Sahayak-Udyami** helps first-generation and marginalized entrepreneurs find the government schemes they actually qualify for. An entrepreneur describes their situation in plain language — English, Hindi, or Hinglish, typed or spoken — and the app turns it into a structured profile, checks it against a verified, versioned scheme knowledge base using a deterministic rule engine, ranks the matches by what matters most to the user, and shows financial details, the documents checklist, and where to apply.
 
-| PPT idea | Where it is in the code |
-|---|---|
-| Natural-language input (English / Hindi / Hinglish, plus voice) | `frontend/src/pages/Matcher.jsx` |
-| AI profile understanding (LLM + NLP) | `backend/app/services/profile_extractor.py` (LLM if you set an API key, keyword parser otherwise) |
-| Verified scheme knowledge base, with source link, last-verified date and version | `backend/app/seed_data.py`, `models.py`, admin "Scheme knowledge base" page |
-| Retrieval over scheme data (RAG) | `backend/app/services/retrieval.py` (TF-IDF now, same interface can be swapped for embeddings) |
-| Eligibility verification by deterministic rules | `backend/app/services/eligibility.py` |
-| "Ask, don't guess" for missing information | `missing_fields` in the match result, "A few quick questions" form |
-| "Show why it does not match" | "Not a match" tab, `why_not` reasons |
-| Priority-based ranking | `backend/app/services/ranking.py` |
-| Financial comparison, documents checklist, application route | `SchemeCard.jsx`, `CompareTable.jsx` |
-| React.js frontend, FastAPI backend, PostgreSQL | Yes. SQLite is the default for easy local running; PostgreSQL is one setting away (section 7) |
-| Cloud deployment | `backend/Dockerfile`, `docker-compose.yml` (section 9) |
-| Flutter mobile app | **Not included.** The REST API is ready for it. |
+## Live demo
 
-Added on top of the PPT: login and registration, JWT auth, role-based access, the full admin dashboard
-(statistics, scheme management, user management, search activity, audit log).
+The app is deployed on **Vercel**:
 
-## 2. Important: the scheme data must be verified by you
+🔗 https://sahayak-udyami.vercel.app
 
-The 7 starter schemes in `backend/app/seed_data.py` are **indicative data written for the prototype**
-(Stand-Up India, MUDRA, PMEGP, NSFDC, NSTFDC, NBCFDC, PM Vishwakarma). Limits, income caps,
-interest and subsidy details change and some are shown as "set by lender" on purpose. They are stored as
-**unverified**, and the app shows an "unverified" badge to users.
+- **Frontend**: static React site served from Vercel Edge
+- **Backend**: FastAPI serverless function (`/api/index.py`)
+- **Database**: Neon Postgres (managed), with SQLite for local development
 
-Before a demo or real use: open each scheme's official page, correct the record in the admin dashboard
-(Admin > Scheme knowledge base > Edit), then click **Mark verified**. That is the "verified and versioned data"
-strategy from your PPT.
+## What the app does
 
-## 3. Folder structure
+| Step | What happens | Where it lives |
+|---|---|---|
+| **Describe your situation** | Free-text input in English / Hindi / Hinglish, plus voice input (Chrome/Edge) | `frontend/src/pages/Matcher.jsx` |
+| **AI understands your profile** | LLM extracts a structured profile (category, age, income, sector, funding need…); keyword parser works offline without any API key | `backend/app/services/profile_extractor.py` |
+| **Eligibility checked by rules** | Deterministic rule engine verifies each scheme — AI never guesses eligibility | `backend/app/services/eligibility.py`, `backend/app/services/engine.py` |
+| **Ranked matches** | Priority-based ranking (lowest interest, highest subsidy, largest amount, no collateral, easiest process, balanced) | `backend/app/services/ranking.py` |
+| **Apply with confidence** | Financial comparison, documents checklist, application steps, official source links | `frontend/src/components/SchemeCard.jsx`, `frontend/src/components/CompareTable.jsx` |
+| **Explainable rejections** | "Not a match" tab shows exactly why each scheme was rejected | `why_not` reasons in the match result |
+| **Verified scheme data** | Source link, last-verified date, versioning; unverified records carry a badge until an admin marks them verified | `backend/app/seed_data.py`, admin "Scheme knowledge base" page |
 
-```
-sahayak-udyami/
-├── README.md
-├── docker-compose.yml          (optional: PostgreSQL + API)
-├── backend/
-│   ├── requirements.txt
-│   ├── .env.example            (copy to .env)
-│   ├── Dockerfile
-│   ├── app/
-│   │   ├── main.py             FastAPI app, startup, CORS
-│   │   ├── config.py           settings from .env
-│   │   ├── database.py         SQLAlchemy engine/session
-│   │   ├── models.py           User, Scheme, SearchLog, AuditLog
-│   │   ├── schemas.py          request/response validation
-│   │   ├── security.py         password hashing + JWT
-│   │   ├── deps.py             login / admin guards
-│   │   ├── seed.py             creates admin user + starter schemes
-│   │   ├── seed_data.py        the starter scheme records
-│   │   ├── routers/            auth.py, match.py, admin.py
-│   │   └── services/           profile_extractor, eligibility, ranking, retrieval, engine
-│   └── tests/test_services.py
-└── frontend/
-    ├── package.json, vite.config.js, index.html
-    └── src/
-        ├── main.jsx, App.jsx, api.js, auth.jsx, styles.css
-        ├── components/         UserLayout, SchemeCard, CompareTable, BarList
-        └── pages/              Login, Matcher, History, admin/*
+### Also included out of the box
+
+- Login & registration with JWT authentication and role-based access (user / admin)
+- Full admin dashboard: statistics, scheme management, user management, search activity, audit log
+- Search history for logged-in users
+- PostgreSQL for production (Neon on Vercel), SQLite zero-config for local dev
+- REST API ready for a Flutter mobile app (not included in this repo)
+
+## Quick start (copy-paste in VS Code)
+
+### Prerequisites
+
+- **Python 3.10+** — https://www.python.org/downloads (Windows: tick "Add Python to PATH")
+- **Node.js 18+** — https://nodejs.org
+- **VS Code** with the Python extension (optional but recommended)
+
+### 1. Open the project
+
+```bash
+# open the folder in VS Code, or use the integrated terminal
+cd sahayak-udyami
 ```
 
-## 4. Copy-paste setup in VS Code
-
-### Prerequisites (install once)
-
-- **Python 3.10 or newer**: https://www.python.org/downloads/ (on Windows tick "Add Python to PATH")
-- **Node.js 18 or newer**: https://nodejs.org
-- **VS Code** with the "Python" extension
-
-### Step 1: open the project
-
-Unzip `sahayak-udyami.zip`, then in VS Code: **File > Open Folder > sahayak-udyami**.
-Open the built-in terminal with **Ctrl + `** (backtick).
-
-### Step 2: start the backend (terminal 1)
-
-**Windows (PowerShell):**
-
-```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-uvicorn app.main:app --reload --port 8000
-```
-
-If PowerShell blocks the activate script, run this once and try again:
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-
-**macOS / Linux:**
+### 2. Start the backend (terminal 1)
 
 ```bash
 cd backend
-python3 -m venv .venv
+python -m venv .venv
+# macOS/Linux:
 source .venv/bin/activate
+# Windows:
+.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-You should see `Uvicorn running on http://127.0.0.1:8000`. The first start creates the database
-(`sahayak.db`), the admin account and the starter schemes. API docs: http://localhost:8000/docs
+If PowerShell blocks the activate script on Windows, run once:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
-### Step 3: start the frontend (terminal 2, click the **+** in the terminal panel)
+You should see `Uvicorn running on http://127.0.0.1:8000`. API docs are at `http://localhost:8000/docs`.
+
+### 3. Start the frontend (terminal 2)
 
 ```bash
 cd frontend
@@ -121,35 +85,80 @@ npm run dev
 
 Open **http://localhost:5173**.
 
-### Step 4: log in
+### 4. Log in
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@sahayak.in` | `Admin@12345` |
-| User | click "Create account" on the login page | your choice (8+ characters) |
+| Admin | `admin@sahayak.in` | Set via `ADMIN_PASSWORD` in `backend/.env` (first start creates the account) |
+| User | Click "Create account" on the login page | Your choice (8+ chars, with uppercase, lowercase, number) |
 
-Set a unique admin password in `backend/.env` (`ADMIN_PASSWORD`) **before the first start**. It must be at least
-12 characters and include uppercase and lowercase letters and a number. Also replace
-`SECRET_KEY` with a long random string (the server logs a warning when the default or a weak key is in use).
-The admin account is only created once, so to change it later, delete `backend/sahayak.db` and restart
-(this erases all data).
+> **Before the first start**, set a strong `ADMIN_PASSWORD` (12+ chars, uppercase, lowercase, number) and a long random `SECRET_KEY` in `backend/.env`. Never commit `.env`.
 
-> **Never commit `backend/.env`** — it is already ignored by git. Never put real credentials (database URLs, API keys)
-> into `backend/.env.example` either; it is a template. If a real credential was ever committed or shared in chat,
-> rotate it immediately.
-
-## 5. Try it
+### Try a sample query
 
 Log in as a user and paste this:
 
-> I am a 34 year old woman from Maharashtra, SC category. I want to start a small garment manufacturing unit.
-> My family income is 2 lakh per year and I need a loan of ₹15 lakh. I want the lowest interest.
+> I am a 34 year old woman from Maharashtra, SC category. I want to start a small garment manufacturing unit. My family income is 2 lakh per year and I need a loan of ₹15 lakh. I want the lowest interest.
 
-You get ranked schemes with a comparison table, document checklist and application steps, plus the "Not a match"
-tab explaining why other schemes were rejected. Try the Hindi example and the 🎤 Speak button (works in Chrome
-and Edge). Then log in as admin to see the dashboard fill up.
+You'll get ranked schemes with a comparison table, document checklist, application steps, and a "Not a match" tab explaining why other schemes were rejected. Try the Hindi example and the 🎤 Speak button, then log in as admin to see the dashboard fill up.
 
-## 6. Run the tests
+## Project structure
+
+```
+sahayak-udyami/
+├── README.md
+├── vercel.json                 # Vercel frontend build + API rewrite rules
+├── api/index.py                # Vercel serverless entry point for the FastAPI backend
+├── docker-compose.yml          # Optional: Postgres + API together
+├── requirements.txt            # Python runtime dependencies
+├── backend/
+│   ├── .env.example            # Copy to .env (never commit .env)
+│   ├── Dockerfile
+│   ├── app/
+│   │   ├── main.py             # FastAPI app, CORS, health check, lifespan/seed
+│   │   ├── config.py           # Settings from .env
+│   │   ├── database.py         # SQLAlchemy engine/session (SQLite or Postgres)
+│   │   ├── models.py           # User, Scheme, SearchLog, AuditLog
+│   │   ├── schemas.py          # Request/response validation (Pydantic)
+│   │   ├── security.py         # PBKDF2 password hashing + JWT
+│   │   ├── deps.py             # Login / admin guards
+│   │   ├── seed.py             # Creates admin user + imports/starts scheme data
+│   │   ├── seed_data.py        # 7 starter scheme records (Stand-Up India, MUDRA, PMEGP, NSFDC, NSTFDC, NBCFDC, PM Vishwakarma)
+│   │   ├── routers/            # auth.py, match.py, admin.py
+│   │   ├── services/           # profile_extractor, eligibility, ranking, retrieval, engine
+│   │   └── tests/              # pytest suite
+│   └── requirements-dev.txt
+└── frontend/
+    ├── .env.example            # VITE_API_URL for production
+    ├── Dockerfile
+    ├── nginx.conf
+    ├── index.html
+    ├── package.json
+    ├── vite.config.js          # Dev proxy to http://localhost:8000
+    ├── public/favicon.svg
+    └── src/
+        ├── main.jsx, App.jsx, api.js, auth.jsx, styles.css, theme.jsx
+        ├── components/         # UserLayout, SchemeCard, CompareTable, BarList
+        └── pages/              # Login, Matcher, MatchPreferences, Results, SchemeDetail, History, admin/*
+```
+
+## Configuration
+
+Copy `backend/.env.example` to `backend/.env` and edit:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | `sqlite:///./sahayak.db` for local dev; Neon Postgres URL for production |
+| `SECRET_KEY` | Long random string (`python -c "import secrets; print(secrets.token_hex(32))"`) |
+| `ADMIN_PASSWORD` | First admin account, 12+ chars with uppercase/lowercase/number |
+| `ANTHROPIC_API_KEY` | Optional — enables LLM profile understanding (English/Hindi/Hinglish) |
+| `LLM_MODEL` | Model used when the API key is set |
+| `CORS_ORIGINS` | Comma-separated frontend URLs allowed to call the API |
+| `ENVIRONMENT` | `development` or `production` (production enforces strong secrets) |
+
+In production, set `VITE_API_URL` in `frontend/.env.example` to your API address and add the frontend's address to `CORS_ORIGINS` in the backend settings.
+
+## Run the tests
 
 ```bash
 cd backend
@@ -157,69 +166,72 @@ pip install -r requirements-dev.txt   # runtime deps + pytest
 python -m pytest -q
 ```
 
-The backend test suite covers API smoke flows, the rule engine, ranking, text parsing (English and Hindi),
-configuration and password/token handling.
+The suite covers API smoke flows, the rule engine, ranking, text parsing (English and Hindi), configuration, and password/token handling. CI runs the same suite on every push.
 
-## 7. Switch to PostgreSQL (as in the PPT)
+## Deployment (Vercel + Neon)
 
-1. Install PostgreSQL (or run `docker compose up db`, see section 9).
-2. In `backend/.env` set:
-   `DATABASE_URL=postgresql://sahayak:sahayak@localhost:5432/sahayak`
-3. Restart the backend. Tables are created automatically.
+This project is deployed on **Vercel** at https://sahayak-udyami.vercel.app.
 
-When the configured database already contains the scheme catalog tables (`schemes`, `scheme_rules`,
-`scheme_sources`, `scheme_documents`), startup imports its schemes into separate `sahayak_*` application
-tables. The existing catalog and user tables are left untouched. Source rules, available documents,
-official URLs and verification dates are mapped into the app's format; unsupported rule formats stop
-the import instead of being silently dropped.
+### Frontend (Vercel static)
 
-## 8. Turn on the AI language model (optional)
+`vercel.json` builds the frontend with `npm install && npm run build` and serves `frontend/dist`. Client-side routes fall back to `index.html`.
 
-Without a key, the app uses a built-in keyword parser. It works, but an LLM understands much more varied
-wording and Hindi/Hinglish. To enable it, put your key in `backend/.env`:
+### Backend (Vercel serverless function)
 
-```
-ANTHROPIC_API_KEY=your-key-here
-```
+`api/index.py` adds `backend/` to the Python path and imports the FastAPI `app`. It prefers Neon Postgres environment variables (`DATABASE_URL`, `POSTGRES_URL`, `DATABASE_URL_UNPOOLED`) and requires `DATABASE_URL` when running on Vercel.
 
-Restart the backend. The result page then says "Understood by AI language model". The LLM only extracts facts from
-the user's text. **Eligibility is always decided by the rule engine**, and values the user did not state stay empty
-so the app asks instead of guessing. If the API call fails, the app falls back to the keyword parser.
+### Steps
 
-## 9. Docker and deployment
+1. Import this repo into Vercel.
+2. Add environment variables in the Vercel project settings: `DATABASE_URL` (Neon Postgres), `SECRET_KEY`, `ADMIN_PASSWORD`, `ANTHROPIC_API_KEY` (optional), `CORS_ORIGINS` (your frontend URL), `ENVIRONMENT=production`.
+3. Connect a Neon Postgres database to the Vercel project.
+4. Deploy. The first backend start creates the admin account and seeds the starter schemes.
+
+### Alternative: Docker
 
 ```bash
-docker compose up --build        # PostgreSQL + API on port 8000
-cd frontend && npm run dev       # frontend as usual
+docker compose up --build   # PostgreSQL + API
+cd frontend && npm run dev  # frontend as usual
 ```
 
-For the cloud: deploy `backend/` as a container (it reads all settings from environment variables), use a managed
-PostgreSQL, and build the frontend with `npm run build` (output in `frontend/dist`), hosting it on any static host.
-Set `VITE_API_URL` to your API address when building, and add the frontend's address to `CORS_ORIGINS` in the
-backend settings. In production, always set a strong `SECRET_KEY` and `ADMIN_PASSWORD`.
+Or deploy `backend/` and `frontend/` as separate containers; each Dockerfile is self-contained.
 
-## 10. Admin dashboard guide
+## Admin dashboard guide
 
-- **Dashboard**: users, searches, searches with no match, scheme verification health, searches per day, most
-  recommended schemes, category and business-type breakdowns.
-- **Scheme knowledge base**: add, edit, hide, delete schemes. Every edit creates a new version and resets the
-  record to "unverified" until you click **Mark verified**.
-- **Eligibility rules** are JSON, with built-in help in the editor. An example rule:
-  `{"field": "age", "op": "gte", "value": 18, "label": "Age 18 or above"}`
+- **Dashboard**: users, searches, searches with no match, scheme verification health, searches per day, most recommended schemes, category/business-type breakdowns.
+- **Scheme knowledge base**: add, edit, hide, delete schemes. Every edit creates a new version and resets the record to "unverified" until you click **Mark verified**.
+- **Eligibility rules** are JSON with built-in help in the editor, e.g. `{"field": "age", "op": "gte", "value": 18, "label": "Age 18 or above"}`.
 - **Users**: change roles, disable or enable accounts.
-- **Activity and audit**: what users searched for, and a log of every admin change.
+- **Activity & audit**: what users searched for, and a log of every admin change.
 
-## 11. Troubleshooting
+### Verified scheme data (important)
+
+The 7 starter schemes in `backend/app/seed_data.py` are **indicative prototype data** (Stand-Up India, MUDRA, PMEGP, NSFDC, NSTFDC, NBCFDC, PM Vishwakarma). Limits, income caps, interest and subsidy details change, and some are shown as "set by lender" on purpose. They are stored **unverified** and the app shows an "unverified" badge.
+
+Before a demo or real use: open each scheme's official page, correct the record in the admin dashboard (Admin > Scheme knowledge base > Edit), then click **Mark verified**.
+
+## Ideas for next steps
+
+- Flutter mobile app on the same REST API
+- Embeddings-based retrieval (pgvector) replacing TF-IDF
+- More schemes and states
+- Full Hindi and regional-language UI
+- SMS/WhatsApp delivery of the documents checklist
+
+## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `Cannot reach the server` on the login page | Backend is not running. Start terminal 1 (Step 2). |
-| `ModuleNotFoundError` when starting the backend | The virtual environment is not active. Re-run the activate command, then `pip install -r requirements.txt`. |
-| Port 8000 already in use | Run `uvicorn app.main:app --reload --port 8001` and change the proxy target in `frontend/vite.config.js`. |
-| Login says incorrect password for admin | The admin is created once with the password from `.env` at first start. Delete `backend/sahayak.db` and restart to recreate. |
-| The Speak button is missing | Your browser has no speech recognition. Use Chrome or Edge. |
+| "Cannot reach the server" on login | Backend isn't running — start terminal 1 (Step 2) |
+| `ModuleNotFoundError` starting the backend | The virtualenv isn't active — re-run the activate command, then `pip install -r requirements.txt` |
+| Port 8000 already in use | Run on another port (`--port 8001`) and change the proxy target in `frontend/vite.config.js` |
+| Admin login says incorrect password | The admin is created once from `.env` at first start — delete `backend/sahayak.db` and restart to recreate |
+| Speak button missing | Your browser has no speech recognition — use Chrome or Edge |
 
-## 12. Ideas for next steps
+---
 
-Flutter mobile app on the same API, embeddings-based retrieval (pgvector) replacing TF-IDF, more schemes and states,
-full Hindi and regional-language user interface, SMS or WhatsApp delivery of the checklist.
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+Deployed on Vercel.
